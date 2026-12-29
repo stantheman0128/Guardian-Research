@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI agent 在電腦端的資源調用</title>
+<style>
+:root{--y:#ffc629;--k:#1d1f22;--g:#9aa0a7;--line:#d5d8db;--soft:#5b6067}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--k);font:17px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+h1,h2,p{margin:0}h1{font-size:30px;font-weight:900;line-height:1.3}h2{font-size:18px;font-weight:900}
+main{max-width:1600px;margin:auto;padding:14px 28px 28px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:8px}.top h1{margin-right:auto}
+button{font:inherit;font-weight:900;font-size:20px;padding:7px 22px;border:3px solid var(--k);background:#fff;color:var(--k);cursor:pointer}button+button{margin-left:-3px}
+button[aria-pressed=true]{background:var(--k);color:#fff}#new[aria-pressed=true]{background:var(--y);color:var(--k)}#on[aria-pressed=true]{background:#e58a5a;color:var(--k)}#low[aria-pressed=true]{background:#7db4e6;color:var(--k)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:4px solid #0b63b0;outline-offset:3px;position:relative}
+.say{font-weight:700;margin-bottom:8px;min-height:1.55em}
+.wide{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:12px;align-items:stretch}.box{background:var(--k);color:#fff;padding:10px 16px}.box p{color:#c3c7cc;font-size:15px;margin-bottom:4px}
+canvas{display:block;width:100%}#ball{height:auto;touch-action:none}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.charts canvas{height:128px}.charts b{font-size:26px;font-weight:900}
+.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}.agents div{border:3px solid var(--line);padding:4px 14px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}.agents div.go{border-color:var(--k)}.agents b{font-size:20px;font-weight:900}.agents span{font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{text-align:left;padding:5px 16px 5px 0;border-top:1px solid var(--line);vertical-align:baseline}thead th{border:0;color:var(--soft);font-size:15px}td{font-size:25px;font-weight:900}th small{margin-left:10px;font-size:14px;font-weight:400;color:var(--soft)}
+i{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px}.note{color:var(--soft);font-size:14px;margin-top:8px}
+@media(max-width:900px){.wide,.charts{grid-template-columns:minmax(0,1fr)}.agents{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px}td{font-size:20px}}
+</style></head><body><main>
+<div class="top"><h1>AI agent 在電腦端的資源調用</h1><span><button id="off" type="button">不控制</button><button id="low" type="button">只調低順位</button><button id="on" type="button">原本的演算法</button><button id="new" type="button">改良版</button></span><button id="cmp" type="button">自動輪流三次</button></div>
+<p class="say" id="say" aria-live="polite">連線中…</p>
+<div class="agents" id="ag"></div>
+<div class="wide"><div class="charts" id="ch"></div>
+<section class="box"><h2>我正在用的 Chrome</h2><p>滑鼠移進來，球會跟著動。Chrome 會自己調高順位，所以塞滿時也比較不受影響。</p><canvas id="ball"></canvas></section></div>
+<table><thead><tr><th></th><th>準時完成量缺口</th><th>探針逾期率</th><th>整台處理器用量</th><th>記憶體摸一輪</th><th>Chrome 卡住的時間</th><th>磁碟最久等一次</th><th>AI 做的工作量</th></tr></thead><tbody id="t"></tbody></table>
+<p class="note">探針每秒安排 60 次工作。缺口包含逾期和整次跳過的工作，逾期率只看有執行的工作。兩者都不代表螢幕掉格。只統計四個子代理同時工作、使用者在操作且資料有效的區間。淡色長條不列入平均，缺資料顯示「–」。</p></main>
+<script src="/feel.js"></script><script>{const $=i=>document.getElementById(i);
+location.search!='?look'&&window.feel&&feel($('ball'),location.search=='?auto',a=>fetch('/gaps',{method:'POST',headers:{'X-Demo':'1'},body:JSON.stringify(a)}).catch(()=>{}));
+const post=p=>fetch(p,{method:'POST',headers:{'X-Demo':'1'}}).then(tick);const M={off:['不控制','#9aa0a7'],low:['只調低順位','#7db4e6'],on:['原本的演算法','#e58a5a'],new:['改良版','#ffc629']};for(const m in M)$(m).onclick=()=>post('/'+m);$('cmp').onclick=()=>post('/compare');
+const C=[['準時完成量缺口','%',r=>r.unknown_s?null:r.loss_pct,100],['整台處理器用量','%',r=>r.cpu,100],['記憶體摸一輪要多久','毫秒',r=>r.wait,40],['AI 每秒做完幾件','件',r=>r.work,0]];
+$('ch').innerHTML=C.map((c,i)=>`<section class="box"><h2>${c[0]}</h2><p><b id="v${i}" style="color:#fff">–</b> ${c[1]}</p><canvas id="c${i}"></canvas></section>`).join('');
+function bars(id,rows,val,top){const c=$(id),s=devicePixelRatio,w=c.width=c.clientWidth*s,h=c.height=c.clientHeight*s,g=c.getContext('2d'),n=60,L=38*s,bw=(w-L)/n,H=h-22*s;rows=rows.slice(-n);
+ g.font=`${13*s}px sans-serif`;g.strokeStyle='#4a4e54';[0,.5,1].forEach(q=>{const y=7*s+(H-7*s)*(1-q);g.fillStyle='#c3c7cc';g.fillText(Math.round(top*q),0,y+4*s);g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke()});
+ let run=null;rows.forEach((r,i)=>{if(val(r)==null)return;const x=L+(n-rows.length+i)*bw,y=(H-7*s)*Math.min(1,val(r)/top);g.globalAlpha=r.ok?1:.35;g.fillStyle=M[r.mode][1];g.fillRect(x,H-y,bw-1.5*s,Math.max(y,1.5*s));g.globalAlpha=1;
+  if(r.mode!==run){run=r.mode;let e=i;while(e<rows.length&&rows[e].mode==run)e++;if((e-i)*bw>70*s){g.fillStyle='#e3e6e9';g.fillText(M[run][0],x,h-4*s)}}})}
+async function tick(){let d;try{d=await(await fetch('/state')).json()}catch{$('say').textContent='示範已經關掉了。';return}
+ const l=d.rows.at(-1);$('ag').innerHTML=d.agents.map(a=>`<div class="${a.busy?'go':''}"><b>${a.name}</b><span>${a.busy?`正在做，每秒 ${a.rate} 件`:'等 Claude 下一步'}，做完 ${a.batches} 批</span></div>`).join('');
+ if(!l){$('say').textContent='等第一筆數據…';return}
+ for(const m in M)$(m).setAttribute('aria-pressed',l.mode==m);['on','new','low','off','cmp'].forEach(b=>$(b).disabled=!!d.auto);
+ const n=d.agents.filter(a=>a.busy).length;$('say').textContent=(d.auto?`自動對照第 ${Math.max(1,d.auto.part)} 段，共 ${d.auto.of} 段。`:'')+(d.claude=='開著'?(n==4?'四個子代理都在工作。':n?`${n} 個子代理在工作，其他的還在等 Claude。`:'Claude 正在派工作…'):`Claude ${d.claude}。`)+(l.here?'':'你沒在用電腦，動一下滑鼠。');
+ const stale=l.unknown_s>0||Date.now()/1000-l.probe_t>5;if(stale)$('say').textContent='探針資料中斷，缺少的時間不計入統計。';
+ C.forEach((c,i)=>{const top=c[3]||Math.max(20,...d.rows.map(c[2]));bars('c'+i,d.rows,c[2],top);const v=stale&&i===0?null:c[2](l);$('v'+i).textContent=v==null?'–':i==0||v<10&&i==2?v.toFixed(1):Math.round(v)});
+ $('t').innerHTML=Object.entries(M).map(([k,[m,c]])=>{const x=d.summary[k];return`<tr><th><i style="background:${c}"></i>${m}<small>${x.n} 筆</small></th>`+(x.n?[x.loss==null?'–':x.loss+'%',x.drop+'%',x.cpu+'%',x.wait+' 毫秒',x.stuck==null?'–':x.stuck+'%',x.disk+' 毫秒',k=='off'?'100%':x.kept==null?'–':x.kept+'%']:Array(7).fill('–')).map(v=>`<td>${v}</td>`).join('')+'</tr>'}).join('')}
+setInterval(tick,1000);tick();}</script></body></html>

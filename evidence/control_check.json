@@ -1,0 +1,98 @@
+{
+  "steps": [
+    [
+      1,
+      "loss",
+      1,
+      null
+    ],
+    [
+      1.2,
+      "repeat",
+      1,
+      null
+    ],
+    [
+      2,
+      "loss",
+      2,
+      5.32
+    ],
+    [
+      3,
+      "loss",
+      3,
+      5.32
+    ],
+    [
+      9,
+      "unknown",
+      0,
+      5.32
+    ],
+    [
+      10,
+      "unknown",
+      0,
+      5.32
+    ],
+    [
+      11,
+      "normal",
+      0,
+      7.98
+    ],
+    [
+      12,
+      "loss",
+      0,
+      11.97
+    ]
+  ],
+  "readback": [
+    {
+      "mode": "none",
+      "flags": 0
+    },
+    {
+      "mode": "none",
+      "flags": 0
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 3325,
+      "cores": 5.32,
+      "flags": 5
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 3325,
+      "cores": 5.32,
+      "flags": 5
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 3325,
+      "cores": 5.32,
+      "flags": 5
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 3325,
+      "cores": 5.32,
+      "flags": 5
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 4988,
+      "cores": 7.9808,
+      "flags": 5
+    },
+    {
+      "mode": "hard_cap",
+      "rate": 7481,
+      "cores": 11.9696,
+      "flags": 5
+    }
+  ]
+}
