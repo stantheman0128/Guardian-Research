@@ -6,6 +6,18 @@
 
 [實驗方法與限制](METHODS.md) · [固定時槽探針](guardian/probe.py) · [改良控制規則](docs/capstone/final/variant.py) · [實驗資料](evidence/) · [現場示範](docs/capstone/showtime/)
 
+## 如何引用與重現
+
+[正式交件版本 v1.0-capstone](https://github.com/stantheman0128/Guardian-Research/releases/tag/v1.0-capstone) 固定在 [92a9042](https://github.com/stantheman0128/Guardian-Research/commit/92a90420147905644540b7ab9543f58d03749cae)。請以這份快照引用原始程式與數據。主分支另維護研究說明與自動驗算。
+
+| 想確認的問題 | 對應資料 | 解讀範圍 |
+|---|---|---|
+| 背景產量與前景流暢度如何取捨？ | [十輪配對數據](evidence/paired.csv) · [統計程式](evidence/report.py) | 同一台電腦、同一組工作，背景產量以無控制組為 100% |
+| 一次長停頓會漏掉幾個時槽？ | [固定時槽探針](guardian/probe.py) · [延遲注入](evidence/probe_trial.json) | 已知時槽的漏失率為（逾期嘗試數＋跳過數）÷ 已知時槽數。無法觀察的區間另列 |
+| 真正的播放器掉了幾幀？ | [量測方法與限制](METHODS.md) | 60 Hz 排程探針無法回答這個問題，需要播放器的解碼與呈現計數 |
+
+十輪歷史實驗採用舊探針紀錄回推。下表的 3.7% 只適用於這組回推結果。後續的調度引擎、交叉點煞和動態並行需要各自的對照測試。
+
 ## 先看結果
 
 同一台電腦上，由 Claude Code 協調四個子代理執行固定工作。每輪輪換策略順序，共十輪。下表重現期末報告第五版的主要對照。
